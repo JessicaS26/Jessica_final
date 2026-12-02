@@ -1,3 +1,5 @@
+[Play the live game](https://jessica-final-black-rose.week-11-team-chat.workers.dev)
+
 # black rose. Infection Survival
 
 A standalone Phaser 4.2.1 and TypeScript port of the Black Rose prototype.
