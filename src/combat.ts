@@ -209,7 +209,8 @@ export function pose(f: Fighter, time: number, enemy: Fighter): void {
     sprite.x = f.x;
     sprite.y = floor - FOOT_OFFSET * heightScale + f.y + tripOffset * FIGHTER_SCALE
         + (f.walk || f.attack || f.crouch ? 0 : Math.sin(time * 5) * 2);
-    sprite.face(f.face);
+    // Sumin's guard drawing faces the opposite way from her other poses.
+    sprite.face(isSumin && blocking ? -f.face : f.face);
     sprite.sx = FIGHTER_SCALE * (f.wobble && f.recover ? 1.15 : 1);
     sprite.sy = FIGHTER_SCALE * heightScale;
     sprite.tint = f.attack === 'ultimate' ? ultimates[f.spec.key].color : '#ffffff';
