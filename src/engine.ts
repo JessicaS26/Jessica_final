@@ -48,6 +48,7 @@ const rgb = (value: string) => Phaser.Display.Color.HexStringToColor(value).colo
 
 export class Sprite {
     constructor(readonly image: Phaser.GameObjects.Image) {}
+    face(direction: number) { this.image.setFlipX(direction < 0); }
     get x() { return this.image.x; }
     set x(value: number) { this.image.x = value; }
     get y() { return this.image.y; }
