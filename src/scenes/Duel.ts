@@ -1,5 +1,5 @@
 import { game } from '../engine.js';
-import { confetti, FIGHTER_SCALE, makeFighter, pose, punchReach, updateFighters, type Fighter } from '../combat.js';
+import { confetti, makeFighter, pose, punchReach, updateFighters, type Fighter } from '../combat.js';
 import { ai, controller, idle, keyboard } from '../controls.js';
 import { fighters, floor, ink, stages, ultimates, ULTIMATE_CHARGE } from '../roster.js';
 import { afterRound, ROUND_TIME, run } from '../run.js';
@@ -50,8 +50,9 @@ export const Duel = {
             const name = label(landed.name, x, 98, 15, hudText);
             return { bar, name, fighter, landed };
         });
-        const leftTag = game.text('P1', a.x, floor - 152, { size: 17, font: 'sans-bold', color: light, layer: 'world' });
-        const rightTag = game.text(run.mode === 'pad' && !training ? 'P2' : 'CPU', b.x, floor - 152, { size: 17, font: 'sans-bold', color: light, layer: 'world' });
+        const tagY = (fighter: Fighter) => Math.max(138, fighter.sprite.y - (fighter.spec.key === 'sumin' ? 88 : 60) * fighter.scale);
+        const leftTag = game.text('P1', a.x, tagY(a), { size: 17, font: 'sans-bold', color: light, layer: 'world' });
+        const rightTag = game.text(run.mode === 'pad' && !training ? 'P2' : 'CPU', b.x, tagY(b), { size: 17, font: 'sans-bold', color: light, layer: 'world' });
         const notice = label('', 640, 294, 51, light);
         const help = label('', 640, 619, 21, light);
         label(training ? 'Learn one move at a time' : 'Move  WASD / Arrows    •    Action  Space    •    Ultimate  Q / Y    •    Pause  Esc', 640, 674, 19, hudText);
@@ -162,8 +163,8 @@ export const Duel = {
                 name.text = landed.name + (fighter.attack === 'ultimate' ? '!' : fighter.charge === ULTIMATE_CHARGE ? '  •  READY' : '');
                 name.color = fighter.attack === 'ultimate' || fighter.charge === ULTIMATE_CHARGE ? landed.color : hudText;
             }
-            leftTag.x = a.x; leftTag.y = a.sprite.y - (a.spec.key === 'sumin' ? 94 : 60) * FIGHTER_SCALE;
-            rightTag.x = b.x; rightTag.y = b.sprite.y - (b.spec.key === 'sumin' ? 94 : 60) * FIGHTER_SCALE;
+            leftTag.x = a.x; leftTag.y = tagY(a);
+            rightTag.x = b.x; rightTag.y = tagY(b);
             if (training) {
                 const goal = ['walk', 'block', 'punch'][run.tutorial];
                 if (events.some(e => e.event === goal && e.side === (goal === 'block' ? 1 : 0))) {
