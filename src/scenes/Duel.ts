@@ -1,5 +1,5 @@
 import { game } from '../engine.js';
-import { confetti, FIGHTER_SCALE, makeFighter, pose, punchReach, updateFighters, type Fighter } from '../combat.js';
+import { confetti, FIGHTER_HEIGHT_SCALE, makeFighter, pose, punchReach, updateFighters, type Fighter } from '../combat.js';
 import { ai, controller, idle, keyboard } from '../controls.js';
 import { fighters, floor, ink, stages, ultimates, ULTIMATE_CHARGE } from '../roster.js';
 import { afterRound, ROUND_TIME, run } from '../run.js';
@@ -162,8 +162,8 @@ export const Duel = {
                 name.text = landed.name + (fighter.attack === 'ultimate' ? '!' : fighter.charge === ULTIMATE_CHARGE ? '  •  READY' : '');
                 name.color = fighter.attack === 'ultimate' || fighter.charge === ULTIMATE_CHARGE ? landed.color : hudText;
             }
-            leftTag.x = a.x; leftTag.y = a.sprite.y - (a.spec.key === 'sumin' ? 94 : 60) * FIGHTER_SCALE;
-            rightTag.x = b.x; rightTag.y = b.sprite.y - (b.spec.key === 'sumin' ? 94 : 60) * FIGHTER_SCALE;
+            leftTag.x = a.x; leftTag.y = a.sprite.y - (a.spec.key === 'sumin' ? 94 : 60) * FIGHTER_HEIGHT_SCALE;
+            rightTag.x = b.x; rightTag.y = b.sprite.y - (b.spec.key === 'sumin' ? 94 : 60) * FIGHTER_HEIGHT_SCALE;
             if (training) {
                 const goal = ['walk', 'block', 'punch'][run.tutorial];
                 if (events.some(e => e.event === goal && e.side === (goal === 'block' ? 1 : 0))) {

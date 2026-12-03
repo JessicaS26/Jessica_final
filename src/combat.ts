@@ -16,15 +16,18 @@ const CONTACT = 78;
 const CHIP = 2;
 const SUMIN_SNAP_TIME = .055;
 const SUMIN_FOLLOW_TIME = .105;
-export const FIGHTER_SCALE = 1.3;
-const FOOT_OFFSET = 71 * FIGHTER_SCALE;
+const FIGHTER_WIDTH_SCALE = 1.3;
+export const FIGHTER_HEIGHT_SCALE = FIGHTER_WIDTH_SCALE * 1.15;
+const FOOT_OFFSET = 71 * FIGHTER_HEIGHT_SCALE;
 const PASTELS = ['#ffd58e', '#f3aeca', '#b4e4c4', '#a7dbf3', '#fff3dc'];
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
 export function makeFighter(side: number, roster: number, x: number) {
     const spec = fighters[roster];
-    const sprite = game.spawn({ id: side ? 'rival' : 'player', texture: spec.key, x, y: floor - FOOT_OFFSET, layer: 'world', scale: FIGHTER_SCALE });
-    const shield = game.spawn({ id: side ? 'rival-shield' : 'player-shield', texture: 'shield', x, y: floor - 65 * FIGHTER_SCALE, layer: 'front', alpha: 0, scale: FIGHTER_SCALE });
+    const sprite = game.spawn({ id: side ? 'rival' : 'player', texture: spec.key, x, y: floor - FOOT_OFFSET, layer: 'world', scale: FIGHTER_WIDTH_SCALE });
+    sprite.sy = FIGHTER_HEIGHT_SCALE;
+    const shield = game.spawn({ id: side ? 'rival-shield' : 'player-shield', texture: 'shield', x, y: floor - 65 * FIGHTER_HEIGHT_SCALE, layer: 'front', alpha: 0, scale: FIGHTER_WIDTH_SCALE });
+    shield.sy = FIGHTER_HEIGHT_SCALE;
     return {
         side, spec, sprite, shield, x, y: 0, vy: 0, face: side ? -1 : 1,
         attack: null as Strike | null, wind: 0, recover: 0, hurt: 0, trip: 0, hit: 0,
@@ -203,25 +206,26 @@ export function pose(f: Fighter, time: number, enemy: Fighter): void {
     const tripProgress = f.trip > 0 ? Math.min(1, f.trip / .22) : 0;
     const tripOffset = isSumin ? 19 * tripProgress : f.trip ? 44 : 0;
     sprite.x = f.x;
-    sprite.y = floor - FOOT_OFFSET * heightScale + f.y + tripOffset * FIGHTER_SCALE
+    sprite.y = floor - FOOT_OFFSET * heightScale + f.y + tripOffset * FIGHTER_HEIGHT_SCALE
         + (f.walk || f.attack || f.crouch ? 0 : Math.sin(time * 5) * 2);
-    sprite.sx = f.face * FIGHTER_SCALE * (f.wobble && f.recover ? 1.15 : 1);
-    sprite.sy = FIGHTER_SCALE * heightScale;
+    sprite.sx = f.face * FIGHTER_WIDTH_SCALE * (f.wobble && f.recover ? 1.15 : 1);
+    sprite.sy = FIGHTER_HEIGHT_SCALE * heightScale;
     sprite.tint = f.attack === 'ultimate' ? ultimates[f.spec.key].color : '#ffffff';
     sprite.rot = f.trip ? -f.face * tripAngle * (isSumin ? tripProgress : 1) : f.wobble && f.recover ? Math.sin(time * 35) * .13 : 0;
     if (isSumin) {
-        let frame: number = SUMIN_FRAMES.ready;
+        let frame: number = SUMIN_FRAMES.idle;
         if (f.trip || blocking || f.crouch) frame = SUMIN_FRAMES.block;
-        else if (f.y < 0 && f.vy > -340 && (f.vy < 0 || f.y < -16)) frame = SUMIN_FRAMES.jump;
+        else if (f.y < 0) frame = f.vy <= -340 || (f.vy >= 0 && f.y >= -16) ? SUMIN_FRAMES.takeoff : SUMIN_FRAMES.jump;
         else if (f.attack || (!f.hit && f.suminSwing > SUMIN_FOLLOW_TIME)) frame = SUMIN_FRAMES.snap;
         else if (!f.hit && f.suminSwing > 0) frame = SUMIN_FRAMES.followThrough;
+        else if (f.walk) frame = SUMIN_FRAMES.walk;
         sprite.setFrame(frame);
     } else {
         sprite.setFrame(f.hit ? 10 : f.trip ? 4 : f.attack ? (f.attack === 'punch' ? 5 : 6)
             : f.recover && f.last ? (f.last === 'ultimate' ? ultimates[f.spec.key].pose : PUNCH.pose) : f.crouch ? 4 : f.y < 0 ? 3 : f.walk ? 1 + Math.floor(time * 9) % 2 : 0);
     }
-    f.shield.x = f.x + f.face * 51 * FIGHTER_SCALE;
-    f.shield.y = floor - 65 * FIGHTER_SCALE;
+    f.shield.x = f.x + f.face * 51 * FIGHTER_WIDTH_SCALE;
+    f.shield.y = floor - 65 * FIGHTER_HEIGHT_SCALE;
     f.shield.alpha = blocking ? (isSumin ? .35 : .86) : 0;
 }
 
