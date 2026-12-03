@@ -1,6 +1,6 @@
 # black rose. Infection Survival
 
-A kawaii paper-craft fighting game. As a round, blushing paper cutout, you duel rivals side-on on a flat cardboard craft mat, controlling the space between you and reading wind-ups to land punches, heavy kicks and low sweeps that break a block.
+A kawaii paper-craft fighting game. As a round, blushing paper cutout, you duel rivals side-on on a flat cardboard craft mat, controlling the space between you and reading wind-ups to land punches and character-specific ultimates.
 
 ## The game
 
@@ -14,30 +14,26 @@ A kawaii paper-craft fighting game. As a round, blushing paper cutout, you duel 
 
 ## Decisions
 
-1. **Super meter dropped.** The brief's "Also in it" lists a paper-craft super meter with an origami finisher. The brief's own Decided answer ("No meter, pure spacing and reads") and every page say there is no meter, so there is no meter and no finisher.
+1. **Ultimate meter.** Land, take or block punches to fill the meter. Each fighter has a unique ultimate.
 2. **Tag-team duo dropped.** The brief's "Also in it" lists a tag-team craft duo. The decided "pure spacing and reads" game, the brief's controls (no input for a swap) and the pages (one fighter per side, one pick on the select screen) all leave no room for it. Each side has one fighter.
 3. **Match length.** The pitch says "a two-round duel" but the brief's How it plays says "first to two rounds wins." Matches are best of three rounds: the first fighter to win two rounds takes the match.
 4. **Round clock kept.** The brief only wins a round by emptying a health bar. The pages add a Paper Round Clock, where the fighter with more health wins when time runs out. It is kept as detail.
-5. **Every move on two inputs.** The brief's controls give only Move and Action. Crouch, jump, block and the three strikes are therefore mapped onto Move and Action (see Controls). No extra buttons are added.
+5. **Combat inputs.** Move to crouch, jump or block. Use Action to punch and the Ultimate input to spend a full meter.
 6. **Second player in Local Duel.** The brief gives one control scheme. In a two-player Local Duel, the second player uses a plugged-in gamepad. Without a gamepad, Local Duel offers the single CPU match.
 7. **Who the rivals are.** There are three rivals and four fighters. The rivals are the three roster fighters the player did not pick, met in order on Level 1, Level 2 and Level 3.
 8. **Title screen.** The export says "No title screen yet," but the pages list a Title Screen. It is kept, and the build draws it.
-9. **Polish items.** The brief's optional polish is written into the pages' rules and feel: wind-up squash, hit flash and stars, the blocked-kick thud and slide, the whiff wobble, the sweep trip, and the round-end slow-down with confetti. These stay in the design. Where time runs short, they are the last things built.
+9. **Combat feedback.** Wind-up poses, hit flashes, stars, shield bursts and round-end confetti make exchanges readable.
 
 ## The design
 
 ### What it is
-This is a meterless 2D fighting game. Two round, blushing paper fighters face off on a single-screen cardboard stage. Every duel comes down to spacing, reading wind-ups, and the strike triangle. There are no combos and no special bars.
+Two round, blushing paper fighters face off on a single-screen cardboard stage. Duels reward spacing, blocking and timing each fighter’s ultimate.
 
 ### Core loop
 1. Read your rival's spacing and wind-up.
 2. Step in or back to control the distance.
-3. Commit to one of these:
-   - a Fast Punch,
-   - a Slow Heavy Kick,
-   - a Low Sweep,
-   - or hold block to absorb high hits for tiny chip wear.
-4. Punish whiffed swings, or break a standing guard with a sweep.
+3. Punch at close range, block an incoming strike, or spend a full meter on your ultimate.
+4. Punish missed punches and read your rival’s ultimate.
 5. Win two rounds to take the match, then advance.
 
 ### Rules
@@ -50,19 +46,11 @@ This is a meterless 2D fighting game. Two round, blushing paper fighters face of
 **Strikes, wind-ups and recovery**
 Every strike shows its wind-up before it can hit.
 - **Fast Punch:** quick wind-up and short reach. It deals light damage and recovers fast enough to stay safe when blocked.
-- **Slow Heavy Kick:** a clear squash-and-lean wind-up, then a swing of the craft-tool prop. It deals heavy damage. If it whiffs, the fighter is left stretched out and wobbling in a long recovery, open to punishment.
-- **Low Sweep:** a low, arcing strike that kicks up a Crease & Dust Puff. On hit it trips the opponent flat onto the mat, and it breaks straight through a standing block.
 - **Clean hit:** the struck fighter flashes white, a Paper Star Hit Burst pops out, the stage shakes, and the fighter loses health from their Paper Health Bar.
 
 **Blocking**
-- Holding block raises the Block Paper Shield. It absorbs Fast Punches and Slow Heavy Kicks, so the defender takes tiny chip wear instead of full damage.
-- Blocking a Slow Heavy Kick slides the defender back a step with a crisp cardboard thud, which opens space.
-- A Low Sweep against a blocking fighter breaks the shield, trips the defender, and deals full sweep damage.
-
-**Strike triangle**
-- Fast Punches beat slow startups.
-- Slow Heavy Kicks punish big whiffs and create space on block.
-- Low Sweeps beat a standing block.
+- Holding back against an incoming punch raises the Block Paper Shield and reduces damage to chip damage.
+- A full meter unlocks Midnight Bloom for Petal, Glue Trap for Pip, Cardboard Quake for Fold and Ribbon Rush for Snip. Pip and Fold can break a standing guard. The meter resets each round.
 
 ### Win, lose and score
 - **Round:** empty the opponent's Paper Health Bar, or hold more health when the Paper Round Clock runs out. The winner gets a Pastel Confetti Round-Ender and one of their Origami Ribbon Tokens lights up.
@@ -87,7 +75,6 @@ All four fighters are round, blushing kawaii paper cutouts. Each has expressive 
 - **Block Paper Shield:** a crisp folded origami barrier with crease lines. It pops up in front of a fighter while they hold block.
 - **Paper Star Hit Burst:** tiny pastel cutout stars that pop outward, with a brief white flash on the struck fighter.
 - **Pastel Confetti Round-Ender:** pastel paper confetti fluttering across the mat on the final hit of a round.
-- **Crease & Dust Puff:** a soft puff of chalky paper dust and crinkled-mat lines at floor level when a sweep slides out or trips an opponent.
 
 **HUD and screen icons**
 - **Paper Health Bar:** a layered construction-paper bar at the top of the screen for each fighter. It drains cleanly as hits and chip wear land.
@@ -130,7 +117,8 @@ All stages are flat, side-on, single-screen craft arenas framed like a tabletop 
 | Action | Desktop | Gamepad | Touch (not the target platform) |
 | --- | --- | --- | --- |
 | Move | Arrow keys or WASD | Left stick | Virtual stick (left) |
-| Action | Space | A | Button A (right) |
+| Punch | Space | A | Button A (right) |
+| Ultimate | Q | Y | — |
 | Pause | Escape or P | Start | On-screen pause button |
 
 How Move and Action make every move:
@@ -138,9 +126,8 @@ How Move and Action make every move:
 - **Jump:** Move up.
 - **Crouch:** Move down.
 - **Block:** hold Move away from the opponent. This raises the Block Paper Shield when a strike comes in, and walks back otherwise.
-- **Fast Punch:** Action while standing still.
-- **Slow Heavy Kick:** Action while holding toward the opponent.
-- **Low Sweep:** Action while crouching.
+- **Fast Punch:** Press the punch button while grounded.
+- **Ultimate:** Press Q or Y while grounded with a full meter.
 
 The on-screen Pause and Mute buttons also work with a click. A gamepad works if one is plugged in.
 
@@ -149,18 +136,16 @@ On the first entry, the How to Play Stage runs a short sparring sequence on Leve
 1. Walk in and out.
 2. Hold block against a telegraphed punch.
 3. Land a Fast Punch.
-4. Land a Slow Heavy Kick.
-5. Break a blocking partner with a Low Sweep.
 
-When every action is done, the Opening Narration plays and the real duel begins. On repeat runs, the player can skip the sequence.
+After the third lesson, the match begins. Arcade Ladder presents the narration before training. The game remembers tutorial completion for repeat runs.
 
 ## Difficulty & Feel
 
 ### Targets
-- A new player gets through the How to Play Stage in moments. They come out knowing how to step in and out of reach, block high strikes, and break a guard with a sweep.
-- A careless player who mashes punches or heavy kicks without watching spacing gets stuffed or whiff-punished. They start dropping rounds against the first rival and rarely survive the second.
-- A player who holds block nonstop gets tripped again and again by sweeps, and loses their guard advantage by the second match.
-- A skilled player who reads wind-ups, baits heavy kicks and mixes strikes clears the first two rivals with confidence. The final duel on Black Rose Studio is tense and often goes to a deciding third round with thin health left.
+- A new player learns to step into range, block an incoming punch and land a punch.
+- Repeated punches from outside range leave an opening for the rival.
+- Blocking builds charge, and chip damage creates pressure to act.
+- A skilled player spaces punches, blocks at the right time and saves ultimates for clear openings.
 - Local Duel feels fair and reactive from the first exchange, and rewards reads and spacing over mashing.
 
 ### What gets harder
@@ -168,24 +153,21 @@ The player's toolkit stays the same throughout. Each rival is more aggressive, m
 
 | Rival | How they fight | What beats them |
 | --- | --- | --- |
-| **First rival** | Forgiving and telegraphed. Uses basic spacing and predictable swings, leaves generous openings, and rarely blocks or sweeps. | Clean spacing, blocking telegraphed punches, and punishing obvious whiffs with heavy kicks. |
-| **Second rival** | Balanced and reactive. Blocks repeated high strikes, steps back to contest reach, and sweeps a passive guard. | Varying the rhythm and sweeping its guard. |
-| **Final rival** | Aggressive and sharp. Pressures your space, baits blocks before sweeping, punishes a whiffed heavy kick during its wobble, and adapts when you repeat a strike. | Clean reads and staying composed. |
+| **First rival** | Forgiving punch timing with generous openings. | Clean spacing and well-timed blocks. |
+| **Second rival** | Quicker to block and contest punch range. | Varying your timing and using your ultimate. |
+| **Final rival** | Pressures your space and punishes recovery. | Clear reads and well-timed counters. |
 
 ### Feel
 - **Crisp response:** walking, crouching, jumping and blocking answer input at once.
 - **Readable wind-ups:**
   - Fighters squash and lean forward during a wind-up, then snap back on recovery.
   - Punches snap out briskly.
-  - Heavy kicks visibly coil.
-  - Sweeps dip low with a dust puff.
-- **Distinct recoveries:** a blocked punch is safe. A whiffed heavy kick leaves the fighter stretched out and wobbling long enough to punish.
+  - Each ultimate has its own wind-up and visual effect.
+- **Recovery:** Missed punches and ultimates leave the fighter open briefly.
 - **Tactile hits:**
   - A clean hit flashes the fighter white, pops paper stars and shakes the stage.
-  - A blocked heavy kick lands with a cardboard thud and a slide back.
-  - A sweep trips the opponent flat onto the mat with a papery rustle.
 - **Round-enders:** the final blow slows time for a heartbeat and bursts into pastel confetti before the winner's ribbon token lights up.
-- **Earned comebacks:** there is no meter to bail out a trailing fighter. A comeback comes only from calm blocking, spacing and reads.
+- **Ultimate charge:** Punch exchanges and blocks build charge.
 
 ## The look
 
@@ -233,7 +215,7 @@ These controls let the team and the designer reach any match, level or end scree
 | set-health | side: player or rival; amount: 0 to 100 percent | Sets that fighter's Paper Health Bar to the given fraction of full. A value of 0 ends the round through the normal round-end path. |
 | set-clock | amount: 0 to 100 percent | Sets the Paper Round Clock to that fraction of its full time left, to test the timeout rule where the fighter with more health wins. |
 | freeze-clock | on or off | Switch: stops the Paper Round Clock from counting down. |
-| invincible | on or off | Switch: the player takes no damage from hits, chip wear or sweeps, while still showing the block, trip and hit effects. |
+| invincible | on or off | Switch: the player takes no damage from hits and chip wear, while still showing the block, trip and hit effects. |
 | one-hit-rival | on or off | Switch: any clean hit empties the rival's Paper Health Bar. |
 | passive-rival | on or off | Switch: the CPU rival stands still and does not attack or block, so each strike and wind-up can be tested. |
 | slow-motion | on or off | Switch: runs the game at a reduced speed for checking wind-ups, recoveries and effects. |
@@ -246,6 +228,6 @@ In the engine each is added once at boot with `game.cheats.add({ name, does, arg
 
 | Pack | For | Notes |
 | --- | --- | --- |
-| `bars` | The Paper Health Bars for both fighters and the Paper Round Clock medallion. The bars drain as hits and chip wear land. | No fighting-game pack turned up in the searches, so the fighting rules are the game's own code. These rules are strikes, wind-ups, recovery, blocking, sweeps, round and match flow, and the CPU rivals. `bars` only draws the values. Style it in paper colours. Draw the medallion shape and the Origami Ribbon Tokens yourself. |
+| `bars` | The Paper Health Bars for both fighters and the Paper Round Clock medallion. The bars drain as hits and chip wear land. | No fighting-game pack turned up in the searches, so the fighting rules are the game's own code. These rules are strikes, wind-ups, recovery, blocking, ultimates, round and match flow, and the CPU rivals. `bars` only draws the values. Style it in paper colours. Draw the medallion shape and the Origami Ribbon Tokens yourself. |
 
 From a search of the pack library for this design, made before the build: recommendations for the lead, who checks each (`packs.mjs get <id>`), chooses, and adds what fits. A pack that doesn't fit the game is left out. `core-2d` and the packs it brings (maths, color, typography, audio, ui, tween, save, backdrops, backdrop-sky, backdrop-stars, feel, render-auto, world-screen, world-side, rig-follow, render-texture, particle-textures, particles-2d, collision, pointer) are in the game already.

@@ -1,5 +1,5 @@
 import { game } from './engine.js';
-import type { Fighter, Move } from './combat.js';
+import { punchReach, type Fighter, type Move } from './combat.js';
 import { ultimates, ULTIMATE_CHARGE } from './roster.js';
 
 export const idle: Move = { x: 0, y: 0, action: false };
@@ -41,21 +41,16 @@ export function ai(stage: number) {
         if (self.charge === ULTIMATE_CHARGE && distance < ultimates[self.spec.key].reach + (self.spec.key === 'snip' ? 94 : 0) && chance < .5) {
             return plan = { ...idle, ultimate: true };
         }
-        if (opponent.attack && opponent.attack !== 'sweep' && distance < 168 && chance < .15 + .28 * stage) {
+        if (opponent.attack && distance < 168 && chance < .15 + .28 * stage) {
             return plan = { ...idle, guard: true };
         }
-        if (distance > 145 + self.spec.reach) return plan = { ...idle, x: self.face };
-        if (opponent.guard && stage > 0 && chance < .68) {
-            return plan = { ...idle, y: 1, action: true, strike: 'sweep' };
-        }
-        if (distance < 111 + self.spec.reach && (opponent.attack || chance < .55)) {
-            return plan = { ...idle, action: true, strike: 'punch' };
-        }
-        if (opponent.recover || chance < .42 + stage * .14) {
-            return plan = { ...idle, action: true, strike: 'kick' };
+        const reach = punchReach(self.spec.reach);
+        if (distance > reach - 4) return plan = { ...idle, x: self.face };
+        if (opponent.attack || opponent.recover || chance < .52 + stage * .12) {
+            return plan = { ...idle, action: true };
         }
         if (stage && opponent.repeat > 1 && chance < .9) return plan = { ...idle, x: -self.face };
-        return plan = { ...idle, x: distance > 104 ? self.face : -self.face * .5 };
+        return plan = { ...idle, x: distance > reach - 14 ? self.face : -self.face * .5 };
     };
 }
 

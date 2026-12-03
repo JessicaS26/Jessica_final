@@ -170,7 +170,7 @@ export const PaperPause = {
         game.spawn({ texture: 'panel', x: 640, y: 360, layer: 'hud', width: 710 });
         label('Paused', 640, 256, 52);
         label('Arrows / WASD • Space   |   Stick • A', 640, 315, 22);
-        label('Back blocks • Forward + Action kicks • Down + Action sweeps', 640, 351, 17);
+        label('Hold away to block • Up jumps • Down crouches', 640, 351, 17);
         label('When the ultimate meter is full, press Q or gamepad Y.', 640, 376, 16);
         button('Resume', 500, 409, () => game.scenes.pop(), 'good');
         button('Restart', 640, 409, goPlay);

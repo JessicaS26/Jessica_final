@@ -126,8 +126,6 @@ export function paintPaperArt(): void {
         quake: { type: 'noise', duration: .31, filter: { type: 'lowpass', freq: 460, freqEnd: 90 }, volume: .65 },
         rush: { type: 'square', notes: [530, 920, 690], duration: .19, volume: .22 },
         punch: { type: 'triangle', freq: 440, freqEnd: 190, duration: .11, volume: .35 },
-        kick: { type: 'triangle', freq: 175, freqEnd: 55, duration: .19, volume: .4 },
-        sweep: { type: 'noise', duration: .19, filter: { type: 'lowpass', freq: 1350, freqEnd: 170 }, volume: .32 },
         block: { type: 'triangle', freq: 130, freqEnd: 66, duration: .14, volume: .35 },
         air: { type: 'triangle', freq: 380, freqEnd: 630, duration: .12, volume: .18 },
         win: { type: 'triangle', notes: [440, 550, 660, 880], duration: .45, volume: .28 },

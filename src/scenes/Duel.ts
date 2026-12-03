@@ -1,5 +1,5 @@
 import { game } from '../engine.js';
-import { confetti, makeFighter, pose, updateFighters, type Fighter } from '../combat.js';
+import { confetti, makeFighter, pose, punchReach, updateFighters, type Fighter } from '../combat.js';
 import { ai, controller, idle, keyboard } from '../controls.js';
 import { fighters, floor, ink, stages, ultimates, ULTIMATE_CHARGE } from '../roster.js';
 import { afterRound, ROUND_TIME, run } from '../run.js';
@@ -8,9 +8,7 @@ import { label } from './Menus.js';
 const LESSONS = [
     'Walk toward Pip, then step back.  •  Arrows / WASD',
     'Hold away from Pip to block the incoming punch.',
-    'Let go of movement and land a fast punch.  •  Space',
-    'Hold toward Pip and land a heavy kick.  •  Forward + Space',
-    'Break Pip’s standing guard.  •  Down + Space',
+    'Step into range and land a punch.  •  Space',
 ];
 
 let active: { a: Fighter; b: Fighter; close: (winner: number, reason: string) => void } | undefined;
@@ -140,12 +138,12 @@ export const Duel = {
                 const distance = Math.abs(a.x - b.x);
                 taught += dt;
                 if (run.tutorial === 1) {
-                    if (distance > 101) opponent = { ...idle, x: b.face };
+                    if (distance > punchReach(b.spec.reach) - 4) opponent = { ...idle, x: b.face };
                     else if (taught > .7 && !b.attack && !b.recover) {
-                        opponent = { ...idle, action: true, strike: 'punch' };
+                        opponent = { ...idle, action: true };
                         taught = 0;
                     }
-                } else if (run.tutorial === 4) opponent = { ...idle, guard: true };
+                }
                 if (run.tutorial === 0) {
                     if (player.x * a.face > 0 && distance < 120) walkedIn = true;
                     if (walkedIn && player.x * a.face < 0 && distance > 140) { run.tutorial++; taught = 0; }
@@ -167,7 +165,7 @@ export const Duel = {
             leftTag.x = a.x; leftTag.y = a.sprite.y - 60;
             rightTag.x = b.x; rightTag.y = b.sprite.y - 60;
             if (training) {
-                const goal = ['walk', 'block', 'punch', 'kick', 'sweep'][run.tutorial];
+                const goal = ['walk', 'block', 'punch'][run.tutorial];
                 if (events.some(e => e.event === goal && e.side === (goal === 'block' ? 1 : 0))) {
                     run.tutorial++;
                     if (run.tutorial === LESSONS.length) endTraining();

@@ -11,7 +11,7 @@ export function customClip(key: string): (() => void) | undefined {
     catch { return; }
 }
 
-export type FighterCue = 'jump' | 'punch' | 'kick' | 'sweep' | 'block' | 'hit' | 'win' | 'lose' | 'ultimate';
+export type FighterCue = 'jump' | 'punch' | 'block' | 'hit' | 'win' | 'lose' | 'ultimate';
 export function fighterCue(fighter: string, cue: FighterCue, fallback?: string): void {
     if (!customClip(`sfx-${fighter}-${cue}`) && fallback) game.sound.play(fallback);
 }

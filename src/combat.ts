@@ -3,13 +3,10 @@ import { fighters, floor, ultimates, ULTIMATE_CHARGE } from './roster.js';
 import { run } from './run.js';
 import { fighterCue } from './customAudio.js';
 
-const ATTACKS = {
-    punch: { wind: .105, recovery: .23, miss: .27, reach: 112, damage: 12, pose: 7 },
-    kick: { wind: .38, recovery: .43, miss: .79, reach: 176, damage: 28, pose: 8 },
-    sweep: { wind: .25, recovery: .39, miss: .52, reach: 139, damage: 18, pose: 9 },
-};
-type Strike = keyof typeof ATTACKS | 'ultimate';
-export type Move = { x: number; y: number; action: boolean; guard?: boolean; strike?: Strike; ultimate?: boolean };
+const PUNCH = { wind: .105, recovery: .23, miss: .27, reach: 112, damage: 12, pose: 7 };
+type Strike = 'punch' | 'ultimate';
+export type Move = { x: number; y: number; action: boolean; guard?: boolean; ultimate?: boolean };
+export const punchReach = (rangeBonus: number) => PUNCH.reach + rangeBonus;
 export type CombatEvent = 'block' | Strike;
 const GRAVITY = 1250;
 const JUMP_SPEED = 490;
@@ -33,9 +30,6 @@ export function makeFighter(side: number, roster: number, x: number) {
 }
 export type Fighter = ReturnType<typeof makeFighter>;
 
-function pick(move: Move, f: Fighter): Strike {
-    return move.strike ?? (move.y > .4 ? 'sweep' : move.x * f.face > .25 ? 'kick' : 'punch');
-}
 function footwork(f: Fighter, move: Move, enemy: Fighter, dt: number, teach: boolean): void {
     f.recover = Math.max(0, f.recover - dt);
     f.hurt = Math.max(0, f.hurt - dt);
@@ -45,7 +39,7 @@ function footwork(f: Fighter, move: Move, enemy: Fighter, dt: number, teach: boo
     if (f.y === 0 && move.ultimate && !teach && f.charge === ULTIMATE_CHARGE) {
         f.buffer = 'ultimate';
         f.bufferedFor = .18;
-    } else if (move.action && f.y === 0) { f.buffer = pick(move, f); f.bufferedFor = .16; }
+    } else if (move.action && f.y === 0) { f.buffer = 'punch'; f.bufferedFor = .16; }
     f.crouch = false;
     f.guard = false;
     f.walk = 0;
@@ -64,7 +58,10 @@ function footwork(f: Fighter, move: Move, enemy: Fighter, dt: number, teach: boo
             f.charge = 0;
             f.wind = ultimates[f.spec.key].wind;
             game.sound.play('ultimate-ready');
-        } else f.wind = ATTACKS[f.attack].wind;
+        } else {
+            f.wind = PUNCH.wind;
+            f.wobble = false;
+        }
         f.repeat = f.last === f.attack ? f.repeat + 1 : 1;
         f.last = f.attack;
         f.guard = false;
@@ -85,17 +82,12 @@ function contact(a: Fighter, b: Fighter, strike: Strike, teach: boolean): { even
         resolveUltimate(a, b);
         return null;
     }
-    const attack = ATTACKS[strike];
-    fighterCue(a.spec.key, strike, strike);
-    const miss = Math.abs(a.x - b.x) > attack.reach + a.spec.reach || b.y < (strike === 'sweep' ? -18 : -58) || b.trip > .28;
-    a.recover = miss ? attack.miss : attack.recovery;
-    a.wobble = miss && strike === 'kick';
-    if (miss) {
-        if (strike === 'sweep') dust(a);
-        return null;
-    }
-    const blocked = b.guard && strike !== 'sweep';
-    const damage = blocked ? CHIP : Math.round(attack.damage * a.spec.power);
+    fighterCue(a.spec.key, 'punch', 'punch');
+    const miss = Math.abs(a.x - b.x) > punchReach(a.spec.reach) || b.y < -58 || b.trip > .28;
+    a.recover = miss ? PUNCH.miss : PUNCH.recovery;
+    if (miss) return null;
+    const blocked = b.guard;
+    const damage = blocked ? CHIP : Math.round(PUNCH.damage * a.spec.power);
     if (!teach) {
         a.charge = Math.min(ULTIMATE_CHARGE, a.charge + (blocked ? 12 : 26));
         b.charge = Math.min(ULTIMATE_CHARGE, b.charge + (blocked ? 20 : 22));
@@ -105,18 +97,16 @@ function contact(a: Fighter, b: Fighter, strike: Strike, teach: boolean): { even
     }
     if (blocked) {
         fighterCue(b.spec.key, 'block', 'block');
-        if (strike === 'kick') b.x = clamp(b.x + a.face * 54, EDGE, 1280 - EDGE);
         burst(b.x - a.face * 43, floor - 64, 5, 'particle:square');
     } else {
         fighterCue(b.spec.key, 'hit');
         b.hit = .12;
         b.attack = null;
-        b.hurt = strike === 'kick' ? .29 : .17;
-        if (strike === 'sweep') { b.trip = .54; dust(a); }
-        b.x = clamp(b.x + a.face * (strike === 'punch' ? 12 : 24), EDGE, 1280 - EDGE);
-        burst(b.x, floor + b.y - 69, strike === 'punch' ? 10 : 15, 'particle:star');
-        game.feel.shake(strike === 'kick' ? 7 : 3, .16);
-        game.feel.hitstop(strike === 'kick' ? .07 : .035);
+        b.hurt = .17;
+        b.x = clamp(b.x + a.face * 12, EDGE, 1280 - EDGE);
+        burst(b.x, floor + b.y - 69, 10, 'particle:star');
+        game.feel.shake(3, .16);
+        game.feel.hitstop(.035);
     }
     return { event: blocked ? 'block' : strike, side: a.side };
 }
@@ -157,9 +147,6 @@ function resolveUltimate(a: Fighter, b: Fighter): void {
     game.feel.hitstop(.105);
 }
 
-function dust(a: Fighter): void {
-    burst(a.x + a.face * 68, floor - 8, 10, 'particle:soft');
-}
 function burst(x: number, y: number, count: number, frame: string): void {
     game.particles.burst({ x, y, count, frame, layer: 'front', speed: [35, 175], lifespan: [.16, .45], color: PASTELS });
 }
@@ -199,11 +186,11 @@ export function pose(f: Fighter, time: number, enemy: Fighter): void {
     sprite.x = f.x;
     sprite.y = floor - 71 + f.y + (f.trip ? 44 : 0) + (f.walk || f.attack || f.crouch ? 0 : Math.sin(time * 5) * 2);
     sprite.sx = f.face * (f.wobble && f.recover ? 1.15 : 1);
-    sprite.sy = f.attack === 'ultimate' ? .82 : f.attack === 'kick' ? .93 : 1;
+    sprite.sy = f.attack === 'ultimate' ? .82 : 1;
     sprite.tint = f.attack === 'ultimate' ? ultimates[f.spec.key].color : '#ffffff';
     sprite.rot = f.trip ? -f.face * 1.38 : f.wobble && f.recover ? Math.sin(time * 35) * .13 : 0;
-    sprite.setFrame(f.hit ? 10 : f.trip ? 4 : f.attack ? (f.attack === 'punch' ? 5 : f.attack === 'kick' || f.attack === 'ultimate' ? 6 : 4)
-        : f.recover && f.last ? (f.last === 'ultimate' ? ultimates[f.spec.key].pose : ATTACKS[f.last].pose) : f.crouch ? 4 : f.y < 0 ? 3 : f.walk ? 1 + Math.floor(time * 9) % 2 : 0);
+    sprite.setFrame(f.hit ? 10 : f.trip ? 4 : f.attack ? (f.attack === 'punch' ? 5 : 6)
+        : f.recover && f.last ? (f.last === 'ultimate' ? ultimates[f.spec.key].pose : PUNCH.pose) : f.crouch ? 4 : f.y < 0 ? 3 : f.walk ? 1 + Math.floor(time * 9) % 2 : 0);
     f.shield.x = f.x + f.face * 51;
     f.shield.y = floor - 65;
     f.shield.alpha = f.guard && (enemy.attack || enemy.recover || !f.walk) ? .86 : 0;
