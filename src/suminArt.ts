@@ -29,6 +29,10 @@ export async function paintSuminArt(): Promise<void> {
     const poses = [idle, jump, block, snap, followThrough, takeoff, walk];
     const size = SPRITE_SIZE * SCALE;
     game.paint('sumin', 220, 164, (context, frame) => {
+        if (frame === SUMIN_FRAMES.block) {
+            context.translate(220, 0);
+            context.scale(-1, 1);
+        }
         context.filter = 'drop-shadow(0 0 1px #fff8f3)';
         context.drawImage(poses[frame], 110 - size / 2, GAME_BASELINE - SOURCE_FLOOR * SCALE, size, size);
     }, { frames: poses.length });
