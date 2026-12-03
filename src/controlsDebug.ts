@@ -27,7 +27,7 @@ export function registerDebug(): void {
     add('story-card', 'Open the story card', '', () => { run.tutorial = -1; run.mode = 'arcade'; run.stage = 0; resetMatch(); game.scenes.go('story'); });
     add('duel', 'Start a Local Duel versus CPU', 'stage fighter', (n, key) => {
         run.mode = 'cpu'; run.stage = stage(n); run.tutorial = -1;
-        const index = fighters.findIndex(f => f.key === key);
+        const index = fighters.findIndex(f => f.key === (key === 'petal' ? 'sumin' : key));
         run.player = key === 'random' ? game.rng.int(0, 3) : Math.max(0, index);
         run.rival = (run.player + 1) % fighters.length;
         run.perfect = 0; run.streak = 0; resetMatch(); game.scenes.go('play');

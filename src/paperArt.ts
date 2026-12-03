@@ -68,7 +68,7 @@ export function paintPaperArt(): void {
         rose(c, 117, 85, 69);
         for (const [x, y] of [[31, 120], [202, 43], [205, 161], [176, 221]]) oval(c, x, y, 7, 3, '#805a76');
     });
-    fighters.forEach((fighter, index) => game.paint(fighter.key, 220, 164, (c, frame) => {
+    fighters.filter(fighter => fighter.key !== 'sumin').forEach(fighter => game.paint(fighter.key, 220, 164, (c, frame) => {
         const extended = frame === 7 ? 28 : frame === 8 ? 45 : frame === 9 ? 41 : 0;
         const low = frame === 4 || frame === 9 ? 16 : 0;
         const lean = frame === 5 ? -9 : frame === 6 ? -15 : extended * .28;
@@ -86,14 +86,10 @@ export function paintPaperArt(): void {
         const px = 147 + extended * .57;
         const py = frame === 9 ? 120 : frame === 8 ? 88 : 102;
         oval(c, px - 4, py, 13, 10, fighter.color, paper);
-        if (index === 0) {
-            rose(c, 82, 49, 12);
-            c.beginPath(); c.moveTo(px, py + 10); c.arc(px, py + 10, 32, -1.4, -.42); c.closePath(); c.fillStyle = '#ffe6ef'; c.fill();
-            for (const a of [-1.4, -1.14, -.9, -.65, -.42]) line(c, px, py + 10, px + Math.cos(a) * 31, py + 10 + Math.sin(a) * 31, fighter.shade, 2);
-        } else if (index === 1) {
+        if (fighter.key === 'pip') {
             line(c, 66, 62, 137, 51, '#e49bb6', 10);
             line(c, px, py, px + 29, py - 14, '#fff9e4', 14); line(c, px + 19, py - 9, px + 31, py - 15, '#bc8abc', 13);
-        } else if (index === 2) {
+        } else if (fighter.key === 'fold') {
             line(c, 78, 57, 99, 47, '#5c9bb9', 2); line(c, 99, 47, 124, 53, '#5c9bb9', 2);
             c.save(); c.translate(px - 3, py + 5); c.rotate(-.48); c.fillStyle = '#ad784b'; c.fillRect(0, -9, 48, 18);
             for (let i = 5; i < 48; i += 7) line(c, i, -8, i, i % 2 ? -2 : 3, '#fbe2a4', 1.5);

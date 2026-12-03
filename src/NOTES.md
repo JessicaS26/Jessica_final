@@ -5,7 +5,7 @@
 - Title opens fighter select. Pick Arcade Ladder, Local vs CPU, or Local vs Gamepad with a controller connected. Select your fighter, then choose the rival and stage for Local Duel.
 - Move with WASD or the arrows. Up jumps, down crouches, and holding back guards incoming high strikes.
 - Tap Space to punch, including while holding a direction.
-- Land, take or block hits to fill the ultimate meter each round. Press Q or gamepad Y at full charge. Petal pushes back from range, Pip holds a target in place, Fold trips grounded targets, and Snip dashes into close range.
+- Land, take or block hits to fill the ultimate meter each round. Press Q or gamepad Y at full charge. Sumin pushes back from range, Pip holds a target in place, Fold trips grounded targets, and Snip dashes into close range.
 - In a gamepad duel, the first player uses the keyboard and the second uses the left stick and A. Start pauses. A single player can use a gamepad against the CPU.
 - P or Escape pauses. Use the pause card to resume, restart the match, toggle sound, or return to select.
 - Arcade Ladder opens with three story cards, then the first-time tutorial and three matches. A match takes two round wins. Equal health at timeout replays that round.
@@ -13,7 +13,7 @@
 ## Custom audio and narration
 
 - Attach an MP3, WAV or OGG and say which fighter or story card it belongs to. Phaser AE's upload command registers it by key and currently requires a plan that supports uploads.
-- Fighter clips use `sfx-<fighter>-<cue>`, for example `sfx-petal-punch`. Fighter keys are petal, pip, fold and snip. Cues are jump, punch, block, hit, win, lose and ultimate.
+- Fighter clips use `sfx-<fighter>-<cue>`, for example `sfx-sumin-punch`. Fighter keys are sumin, pip, fold and snip. Cues are jump, punch, block, hit, win, lose and ultimate.
 - Story voice clips use `intro-01`, `intro-02` and `intro-03`. Card titles, captions and clip keys live in `storyText.ts`.
 
 ## Debug

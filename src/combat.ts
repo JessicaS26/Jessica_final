@@ -2,6 +2,7 @@ import { game, type Sprite } from './engine.js';
 import { fighters, floor, ultimates, ULTIMATE_CHARGE } from './roster.js';
 import { run } from './run.js';
 import { fighterCue } from './customAudio.js';
+import { SUMIN_FRAMES, SUMIN_PETALS } from './suminArt.js';
 
 const PUNCH = { wind: .105, recovery: .23, miss: .27, reach: 112, damage: 12, pose: 7 };
 type Strike = 'punch' | 'ultimate';
@@ -13,6 +14,8 @@ const JUMP_SPEED = 490;
 const EDGE = 130;
 const CONTACT = 78;
 const CHIP = 2;
+const SUMIN_SNAP_TIME = .055;
+const SUMIN_FOLLOW_TIME = .105;
 const PASTELS = ['#ffd58e', '#f3aeca', '#b4e4c4', '#a7dbf3', '#fff3dc'];
 const clamp = (x: number, a: number, b: number) => Math.min(b, Math.max(a, x));
 
@@ -25,7 +28,7 @@ export function makeFighter(side: number, roster: number, x: number) {
         attack: null as Strike | null, wind: 0, recover: 0, hurt: 0, trip: 0, hit: 0,
         walk: 0, crouch: false, guard: false, wobble: false, buffer: null as Strike | null, bufferedFor: 0,
         repeat: 0, last: null as Strike | null,
-        charge: 0,
+        charge: 0, suminSwing: 0,
     };
 }
 export type Fighter = ReturnType<typeof makeFighter>;
@@ -36,6 +39,7 @@ function footwork(f: Fighter, move: Move, enemy: Fighter, dt: number, teach: boo
     f.hit = Math.max(0, f.hit - dt);
     f.trip = Math.max(0, f.trip - dt);
     f.bufferedFor -= dt;
+    f.suminSwing = Math.max(0, f.suminSwing - dt);
     if (f.y === 0 && move.ultimate && !teach && f.charge === ULTIMATE_CHARGE) {
         f.buffer = 'ultimate';
         f.bufferedFor = .18;
@@ -78,6 +82,7 @@ function footwork(f: Fighter, move: Move, enemy: Fighter, dt: number, teach: boo
 }
 
 function contact(a: Fighter, b: Fighter, strike: Strike, teach: boolean): { event: CombatEvent; side: number } | null {
+    if (a.spec.key === 'sumin') a.suminSwing = SUMIN_SNAP_TIME + SUMIN_FOLLOW_TIME;
     if (strike === 'ultimate') {
         resolveUltimate(a, b);
         return null;
@@ -121,13 +126,19 @@ function resolveUltimate(a: Fighter, b: Fighter): void {
     const blocked = hits && b.guard && !ground;
     a.recover = hits ? .55 : .78;
     a.wobble = !hits;
-    fighterCue(key, 'ultimate', key === 'petal' ? 'bloom' : key === 'pip' ? 'glue' : key === 'fold' ? 'quake' : 'rush');
+    fighterCue(key, 'ultimate', key === 'sumin' ? 'bloom' : key === 'pip' ? 'glue' : key === 'fold' ? 'quake' : 'rush');
     const impactX = hits ? b.x : clamp(a.x + a.face * ultimate.reach * .7, EDGE, 1280 - EDGE);
-    game.particles.burst({
-        x: impactX, y: ground ? floor - 12 : floor - 68, count: key === 'snip' ? 44 : 32,
-        frame: 'particle:' + ultimate.frame, layer: 'front', speed: [45, 290], lifespan: [.28, .7],
-        color: [ultimate.color, '#fff8f3', '#675273'],
-    });
+    if (key === 'sumin') {
+        const bloom = game.spawn({ texture: SUMIN_PETALS, x: a.x + a.face * 82, y: floor - 79, layer: 'front' });
+        bloom.sx = a.face;
+        game.tween.to(bloom, { x: impactX + a.face * 38, y: floor - 111, alpha: 0 }, { duration: .5, destroyOnComplete: true });
+    } else {
+        game.particles.burst({
+            x: impactX, y: ground ? floor - 12 : floor - 68, count: key === 'snip' ? 44 : 32,
+            frame: 'particle:' + ultimate.frame, layer: 'front', speed: [45, 290], lifespan: [.28, .7],
+            color: [ultimate.color, '#fff8f3', '#675273'],
+        });
+    }
     if (!hits) return;
     if (!(b.side === 0 && run.invincible)) {
         const damage = blocked ? 5 : b.side === 1 && run.oneHit ? 100 : ultimate.damage;
@@ -141,7 +152,7 @@ function resolveUltimate(a: Fighter, b: Fighter): void {
     b.attack = null;
     b.hurt = key === 'pip' ? .82 : .32;
     if (key === 'fold') b.trip = .72;
-    if (key === 'petal') b.x = clamp(b.x + a.face * 76, EDGE, 1280 - EDGE);
+    if (key === 'sumin') b.x = clamp(b.x + a.face * 76, EDGE, 1280 - EDGE);
     fighterCue(b.spec.key, 'hit');
     game.feel.shake(ground ? 11 : 7, .22);
     game.feel.hitstop(.105);
@@ -183,18 +194,27 @@ export function updateFighters(a: Fighter, b: Fighter, am: Move, bm: Move, dt: n
 
 export function pose(f: Fighter, time: number, enemy: Fighter): void {
     const sprite: Sprite = f.sprite;
-    // Petal uses Midnight Bloom's fan poses for both moves. The petal burst belongs to resolveUltimate.
-    const sharedFanPose = f.spec.key === 'petal';
+    const isSumin = f.spec.key === 'sumin';
+    const blocking = f.guard && (enemy.attack || enemy.recover || !f.walk);
     sprite.x = f.x;
     sprite.y = floor - 71 + f.y + (f.trip ? 44 : 0) + (f.walk || f.attack || f.crouch ? 0 : Math.sin(time * 5) * 2);
     sprite.sx = f.face * (f.wobble && f.recover ? 1.15 : 1);
-    sprite.sy = f.attack === 'ultimate' || (sharedFanPose && f.attack === 'punch') ? .82 : 1;
+    sprite.sy = isSumin ? 1 : f.attack === 'ultimate' ? .82 : 1;
     sprite.tint = f.attack === 'ultimate' ? ultimates[f.spec.key].color : '#ffffff';
     sprite.rot = f.trip ? -f.face * 1.38 : f.wobble && f.recover ? Math.sin(time * 35) * .13 : 0;
-    sprite.setFrame(f.hit ? 10 : f.trip ? 4 : f.attack ? (f.attack === 'punch' && !sharedFanPose ? 5 : 6)
-        : f.recover && f.last ? (f.last === 'ultimate' ? ultimates[f.spec.key].pose : PUNCH.pose) : f.crouch ? 4 : f.y < 0 ? 3 : f.walk ? 1 + Math.floor(time * 9) % 2 : 0);
+    if (isSumin) {
+        let frame: number = SUMIN_FRAMES.ready;
+        if (f.trip || blocking || f.crouch) frame = SUMIN_FRAMES.block;
+        else if (f.y < 0 && f.vy > -340 && (f.vy < 0 || f.y < -16)) frame = SUMIN_FRAMES.jump;
+        else if (f.attack || (!f.hit && f.suminSwing > SUMIN_FOLLOW_TIME)) frame = SUMIN_FRAMES.snap;
+        else if (!f.hit && f.suminSwing > 0) frame = SUMIN_FRAMES.followThrough;
+        sprite.setFrame(frame);
+    } else {
+        sprite.setFrame(f.hit ? 10 : f.trip ? 4 : f.attack ? (f.attack === 'punch' ? 5 : 6)
+            : f.recover && f.last ? (f.last === 'ultimate' ? ultimates[f.spec.key].pose : PUNCH.pose) : f.crouch ? 4 : f.y < 0 ? 3 : f.walk ? 1 + Math.floor(time * 9) % 2 : 0);
+    }
     f.shield.x = f.x + f.face * 51;
     f.shield.y = floor - 65;
-    f.shield.alpha = f.guard && (enemy.attack || enemy.recover || !f.walk) ? .86 : 0;
+    f.shield.alpha = blocking ? (isSumin ? .35 : .86) : 0;
 }
 

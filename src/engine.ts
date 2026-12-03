@@ -243,8 +243,9 @@ export const game = {
         },
     },
     tween: {
-        to(sprite: Sprite, target: {y: number}, o: {duration: number; yoyo: boolean; loop: boolean}) {
-            const tween = native.tweens.add({ targets: sprite.image, ...target, duration: 1000 * o.duration, yoyo: o.yoyo, repeat: o.loop ? -1 : 0 });
+        to(sprite: Sprite, target: {x?: number; y?: number; alpha?: number}, o: {duration: number; yoyo?: boolean; loop?: boolean; destroyOnComplete?: boolean}) {
+            const tween = native.tweens.add({ targets: sprite.image, ...target, duration: 1000 * o.duration, yoyo: o.yoyo, repeat: o.loop ? -1 : 0,
+                onComplete: () => { if (o.destroyOnComplete) sprite.image.destroy(); } });
             sprite.image.once('destroy', () => tween.remove());
         },
     },

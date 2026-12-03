@@ -162,8 +162,8 @@ export const Duel = {
                 name.text = landed.name + (fighter.attack === 'ultimate' ? '!' : fighter.charge === ULTIMATE_CHARGE ? '  •  READY' : '');
                 name.color = fighter.attack === 'ultimate' || fighter.charge === ULTIMATE_CHARGE ? landed.color : hudText;
             }
-            leftTag.x = a.x; leftTag.y = a.sprite.y - 60;
-            rightTag.x = b.x; rightTag.y = b.sprite.y - 60;
+            leftTag.x = a.x; leftTag.y = a.sprite.y - (a.spec.key === 'sumin' ? 94 : 60);
+            rightTag.x = b.x; rightTag.y = b.sprite.y - (b.spec.key === 'sumin' ? 94 : 60);
             if (training) {
                 const goal = ['walk', 'block', 'punch'][run.tutorial];
                 if (events.some(e => e.event === goal && e.side === (goal === 'block' ? 1 : 0))) {

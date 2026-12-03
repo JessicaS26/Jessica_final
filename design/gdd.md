@@ -50,7 +50,7 @@ Every strike shows its wind-up before it can hit.
 
 **Blocking**
 - Holding back against an incoming punch raises the Block Paper Shield and reduces damage to chip damage.
-- A full meter unlocks Midnight Bloom for Petal, Glue Trap for Pip, Cardboard Quake for Fold and Ribbon Rush for Snip. Pip and Fold can break a standing guard. The meter resets each round.
+- A full meter unlocks Midnight Bloom for Sumin, Glue Trap for Pip, Cardboard Quake for Fold and Ribbon Rush for Snip. Pip and Fold can break a standing guard. The meter resets each round.
 
 ### Win, lose and score
 - **Round:** empty the opponent's Paper Health Bar, or hold more health when the Paper Round Clock runs out. The winner gets a Pastel Confetti Round-Ender and one of their Origami Ribbon Tokens lights up.
@@ -66,7 +66,7 @@ All four fighters are round, blushing kawaii paper cutouts. Each has expressive 
 
 | Fighter | Prop | How they look |
 | --- | --- | --- |
-| **Petal** | Folded-Paper Rose Fan | Pale-pink paper with a tiny black-ink rosebud ribbon. Holds a pleated paper fan that snaps open on strikes. |
+| **Sumin** | Rose Fan | Hand-drawn winged fighter with a halo. Her punch and ultimate share the same fan poses. Midnight Bloom sends a separate wave of petals. |
 | **Pip** | Pastel Glue Stick | Cream paper with rosy cheeks and a pastel masking-tape headband. Wields a chunky, capped glue stick for brisk close-range jabs. |
 | **Fold** | Heavy Cardboard Ruler | Sky-blue paper with neat origami fold lines. Carries an oversized corrugated ruler with bold tick marks for long-reach swings. |
 | **Snip** | Rounded Safety Scissors | Mint paper with bright button-like eyes. Wields oversized rounded-tip safety scissors for snappy, balanced strikes. |
@@ -99,7 +99,7 @@ All stages are flat, side-on, single-screen craft arenas framed like a tabletop 
 2. **Mode & Fighter Select:**
    - Choose Arcade Ladder or Local Duel.
    - Local Duel can be two players, or one player against a chosen CPU rival.
-   - Pick Petal, Pip, Fold, Snip or the Random-Pick Card Icon.
+   - Pick Sumin, Pip, Fold, Snip or the Random-Pick Card Icon.
    - Player / CPU Badges show who controls whom.
    - For Local Duel, choose the stage.
 3. **How to Play Stage:** played on the first entry (see below).
@@ -206,7 +206,7 @@ These controls let the team and the designer reach any match, level or end scree
 | level | n: 1 to 3 | Jumps to the Arcade Ladder match against that rival on its stage. The player starts as a player would arrive there: the earlier rivals counted as beaten, with the win streak and score a player would have at that point, and the match at round one. |
 | how-to-play | nothing | Jumps to the How to Play Stage on Level 1: Pastel Cutting Mat, starting at the first prompt. |
 | story-card | nothing | Shows the Opening Narration / Story Card, and then continues into the first ladder match as it normally would. |
-| duel | stage: 1 to 3; fighter: petal, pip, fold, snip or random | Starts a Local Duel on that stage as the chosen fighter against a CPU rival, with fresh rounds and health. |
+| duel | stage: 1 to 3; fighter: sumin, pip, fold, snip or random | Starts a Local Duel on that stage as the chosen fighter against a CPU rival, with fresh rounds and health. |
 | round | n: 1 to 3 | Jumps to that round of the current match, with the round wins a player would have by then (the Origami Ribbon Tokens lit to match), and with full health and a full Paper Round Clock. |
 | end-screen | result: win or lose | Opens the End / Victory Screen for a ladder win or for a defeat, with the summary of rounds won, remaining health, perfect rounds, win streak and ladder progress filled in as if that run had just ended. |
 | win-round | nothing | Wins the current round through the game's own path: the final blow, the round-end slow-down, Pastel Confetti Round-Ender, Origami Ribbon Token lighting, score, and sounds. Winning the second round wins the match and moves on as normal. |

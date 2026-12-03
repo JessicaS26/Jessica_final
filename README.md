@@ -21,8 +21,8 @@ Move with WASD or the arrow keys. Press Space to punch. Hold away from the oppon
 
 - `src/roster.ts` holds fighter names, stats and ultimates. `src/combat.ts` handles timing, collisions, damage and effects.
 - `src/storyText.ts` holds the three introduction cards.
-- `src/paperArt.ts` draws the current sprite frames and stages. The port uses procedural art and audio from the prototype.
-- For audio, put files in `public/audio/` and add entries like `{"key":"sfx-petal-punch","url":"petal-punch.mp3"}` to the `game` array in `src/assets.json`. Setting the key to `intro-01`, `intro-02`, or `intro-03` supplies voiceover to that story card.
+- `src/paperArt.ts` draws the prototype sprites and stages. Sumin’s hand-drawn frames and petals are in `src/art/`, wired up in `src/suminArt.ts`. Jump frame 01 doubles as her ready pose.
+- For audio, put files in `public/audio/` and add entries like `{"key":"sfx-sumin-punch","url":"sumin-punch.mp3"}` to the `game` array in `src/assets.json`. Setting the key to `intro-01`, `intro-02`, or `intro-03` supplies voiceover to that story card.
 - `design/gdd.md` contains the game design. See `src/NOTES.md` for debug controls and prototype details.
 
 The local dev server exposes the prototype's debug commands at `?debug`, through `window.blackRose.command(name, ...args)` and `window.blackRose.state()`. Online matches are outside the scope of this port.
