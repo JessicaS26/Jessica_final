@@ -183,13 +183,15 @@ export function updateFighters(a: Fighter, b: Fighter, am: Move, bm: Move, dt: n
 
 export function pose(f: Fighter, time: number, enemy: Fighter): void {
     const sprite: Sprite = f.sprite;
+    // Petal uses Midnight Bloom's fan poses for both moves. The petal burst belongs to resolveUltimate.
+    const sharedFanPose = f.spec.key === 'petal';
     sprite.x = f.x;
     sprite.y = floor - 71 + f.y + (f.trip ? 44 : 0) + (f.walk || f.attack || f.crouch ? 0 : Math.sin(time * 5) * 2);
     sprite.sx = f.face * (f.wobble && f.recover ? 1.15 : 1);
-    sprite.sy = f.attack === 'ultimate' ? .82 : 1;
+    sprite.sy = f.attack === 'ultimate' || (sharedFanPose && f.attack === 'punch') ? .82 : 1;
     sprite.tint = f.attack === 'ultimate' ? ultimates[f.spec.key].color : '#ffffff';
     sprite.rot = f.trip ? -f.face * 1.38 : f.wobble && f.recover ? Math.sin(time * 35) * .13 : 0;
-    sprite.setFrame(f.hit ? 10 : f.trip ? 4 : f.attack ? (f.attack === 'punch' ? 5 : 6)
+    sprite.setFrame(f.hit ? 10 : f.trip ? 4 : f.attack ? (f.attack === 'punch' && !sharedFanPose ? 5 : 6)
         : f.recover && f.last ? (f.last === 'ultimate' ? ultimates[f.spec.key].pose : PUNCH.pose) : f.crouch ? 4 : f.y < 0 ? 3 : f.walk ? 1 + Math.floor(time * 9) % 2 : 0);
     f.shield.x = f.x + f.face * 51;
     f.shield.y = floor - 65;
